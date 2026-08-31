@@ -1,0 +1,739 @@
+@import 'tailwindcss';
+
+/* ============================================================================
+   DESIGN TOKENS — transcribed once from output/design-tokens.md.
+   Borrowed from Adviciya: the Manrope font family, and the red/black/white
+   combination. Nothing else.
+   ============================================================================ */
+
+@theme {
+  /* zone grounds */
+  --color-zone-0: #0b0b0a;
+  --color-zone-1: #1a1817;
+  --color-zone-2: #e8e3dc;
+  --color-zone-3: #fbfaf8;
+
+  /* red */
+  --color-red: #961111;
+  --color-red-bright: #e4231c;
+  --color-red-contrast: #ffffff;
+
+  /* semantic */
+  --color-ok: #1f7a46;
+  --color-pending: #9a6a0b;
+  --color-error: #c3221b;
+
+  /* type */
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-text: var(--font-manrope), system-ui, sans-serif;
+
+  --text-hero: clamp(2.75rem, 6.2vw, 4.625rem);
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.035em;
+  --text-hero--font-weight: 600;
+
+  --text-h1: clamp(2.5rem, 4.6vw, 4.25rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 600;
+
+  --text-h2: clamp(2.125rem, 3.2vw, 2.875rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h2--font-weight: 600;
+
+  --text-h3: clamp(1.375rem, 1.9vw, 1.875rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h3--font-weight: 500;
+
+  --text-statement: clamp(1.375rem, 2.2vw, 1.8125rem);
+  --text-statement--line-height: 1.42;
+  --text-statement--letter-spacing: -0.005em;
+  --text-statement--font-weight: 300;
+
+  --text-quote: clamp(1.125rem, 1.5vw, 1.25rem);
+  --text-quote--line-height: 1.45;
+  --text-quote--font-weight: 500;
+
+  --text-lead: clamp(1.125rem, 1.35vw, 1.25rem);
+  --text-lead--line-height: 1.62;
+  --text-lead--letter-spacing: 0.002em;
+  --text-lead--font-weight: 400;
+
+  --text-body: clamp(1rem, 1vw, 1.0625rem);
+  --text-body--line-height: 1.72;
+  --text-body--letter-spacing: 0.004em;
+  --text-body--font-weight: 400;
+
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.55;
+
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.14em;
+  --text-label--font-weight: 600;
+
+  --text-numeral: clamp(2.5rem, 4vw, 3.5rem);
+  --text-numeral--line-height: 1;
+  --text-numeral--letter-spacing: -0.04em;
+  --text-numeral--font-weight: 600;
+
+  /* rhythm — ONE value. Any two sections sit 160px apart. */
+  --spacing-sec: 80px;
+  --spacing-bridge: 120px;
+
+  /* one radius language; defaults cleared so rounded-lg cannot ship */
+  --radius-*: initial;
+  --radius-none: 0px;
+  --radius-sm: 4px;
+
+  --shadow-1: 0 1px 2px rgba(14, 14, 14, 0.06);
+  --shadow-2: 0 16px 40px -20px rgba(14, 14, 14, 0.22);
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --breakpoint-3xl: 1920px;
+  --breakpoint-4xl: 2560px;
+  --breakpoint-5xl: 3440px;
+}
+
+/* ============================================================================
+   THE FOUR ZONES
+   Components read --fg, --fg-muted, --fg-subtle, --hairline, --surface,
+   --accent and nothing else, so none of them needs to know its ground.
+   `red` is illegible on zone 0 and `red-bright` on zone 3 — this indirection
+   is the safety, not a convenience.
+   ============================================================================ */
+
+@layer base {
+  :root,
+  .zone-0 {
+    --ground: #0b0b0a;
+    --fg: #f7f5f3;
+    --fg-muted: #c2bcb6;
+    --fg-subtle: #8b857f;
+    --hairline: #2a2724;
+    --hairline-strong: #3a3532;
+    --surface: #161514;
+    --accent: #e4231c;
+  }
+  .zone-1 {
+    --ground: #1a1817;
+    --fg: #f7f5f3;
+    --fg-muted: #c2bcb6;
+    --fg-subtle: #8b857f;
+    --hairline: #332f2c;
+    --hairline-strong: #443f3b;
+    --surface: #232120;
+    --accent: #e4231c;
+  }
+  .zone-2 {
+    --ground: #e8e3dc;
+    --fg: #141210;
+    --fg-muted: #45413e;
+    --fg-subtle: #77726d;
+    --hairline: #d3ccc2;
+    --hairline-strong: #b9b0a2;
+    --surface: #ffffff;
+    --accent: #961111;
+  }
+  .zone-3 {
+    --ground: #fbfaf8;
+    --fg: #141210;
+    --fg-muted: #45413e;
+    --fg-subtle: #77726d;
+    --hairline: #e2deda;
+    --hairline-strong: #c9c3bc;
+    --surface: #ffffff;
+    --accent: #961111;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (min-width: 1920px) {
+    html { font-size: 17px; }
+  }
+  @media (min-width: 2560px) {
+    html { font-size: 18px; }
+  }
+  @media (min-width: 3440px) {
+    html { font-size: 19px; }
+  }
+
+  body {
+    background-color: var(--color-zone-0);
+    color: #f7f5f3;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ============================================================================
+   LAYOUT
+   ============================================================================ */
+
+@layer components {
+  .container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 5vw, 5rem);
+    max-width: 1240px;
+  }
+  @media (min-width: 1536px) { .container { max-width: 1400px; } }
+  @media (min-width: 1920px) { .container { max-width: 1600px; } }
+  @media (min-width: 2560px) { .container { max-width: 1920px; } }
+  @media (min-width: 3440px) { .container { max-width: 2320px; } }
+
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  @media (min-width: 1024px) {
+    .grid-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1920px) { .grid-12 { column-gap: 32px; } }
+
+  .measure { max-width: 60ch; }
+  .measure-lead { max-width: 58ch; }
+  .measure-tight { max-width: 28ch; }
+  .measure-hero { max-width: 17ch; }
+
+  .tap { min-width: 44px; min-height: 44px; }
+
+  /* the signature mark */
+  .rule {
+    display: block;
+    width: 56px;
+    height: 3px;
+    background: var(--accent);
+    transform-origin: left;
+  }
+
+  /* headings opening with a curly quote hang it into the margin */
+  .hang { text-indent: -0.42em; }
+
+  /* pending client copy (PRD §6) — flagged verbatim, never guessed */
+  .pending {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--color-pending);
+    text-underline-offset: 5px;
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+
+  .media-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+  }
+
+  /* PARALLAX SLACK. The frame is fixed and only the inner image drifts, which is why a
+     plate contributes nothing to CLS — but the image has to be BIGGER than its frame or
+     the drift drags an empty band of --surface in behind it.
+
+     `!important` is required, not lazy: `next/image` with `fill` writes `height:100%` as an
+     INLINE style, which outranks every normal rule, and it throws if you try to pass a
+     height through its own `style` prop. An author !important is the only thing left that
+     wins. 122% at top:-11% gives 11% of frame height of slack each way — the budget that
+     `parallax()` in lib/motion/sections.ts clamps itself against.
+
+     This lives in `components`, NOT in the scroll-timeline block in `utilities`: that block
+     is wrapped in `@supports (animation-timeline: view())`, so in Safari and Firefox the
+     oversize would vanish while GSAP happily kept drifting the image. */
+  .pl img {
+    height: 122% !important;
+    top: -11% !important;
+  }
+
+  /* A deep-travel plate. §03's tall 4/5 image sits beside two short paragraphs, so the
+     right-hand column is the only thing that can carry motion there: 170% at top:-35%
+     gives 35% of frame height of travel each way instead of 11%, which is enough for the
+     image to visibly scroll inside a frame that never moves. `parallax()` measures the
+     real overflow, so it picks this up without being told. */
+  .pl-deep img {
+    height: 170% !important;
+    top: -35% !important;
+  }
+  .grain::after {
+    content: '';
+    position: absolute; inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* the answer slot — §06 reachable (outlined), §09 empty (dashed), one filled */
+  .slot {
+    position: relative;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .slot-border { position: absolute; inset: 0; transform-origin: left; }
+  .slot-open { border: 2px solid var(--accent); }
+  .slot-empty { border: 1px dashed var(--hairline-strong); }
+  .slot-fill { position: absolute; inset: 0; background: var(--accent); transform-origin: left; }
+
+  /* BUG-002 D1/D2 — `.slot-label` is gone with the invented wording it carried. What
+     sits inside a slot now is a MARK, on the same z-index the label had, so the states
+     stay distinguishable at a glance without a word. */
+  .slot-mark { position: relative; z-index: 2; }
+  .slot-taken-mark {
+    display: block;
+    width: 18px;
+    height: 18px;
+    /* white on the crimson fill it always sits on — never on the page ground */
+    background: #fff;
+  }
+}
+
+/* The footer's background field starts hidden ONLY when the motion gate is armed, so a
+   reduced-motion or no-JS visitor gets it rendered, fully drawn and still, instead of a
+   blank ground. GSAP fades it up and draws it in (lib/motion/sections.ts footerField). */
+html[data-motion='ready'] [data-footer-field] { opacity: 0; }
+
+/* Opacity-only arrival for the enquiry form's success/failure panels. They replace the
+   form rather than living inside it — EnquiryForm.tsx:22's "nothing inside this form
+   animates" still holds. Reduced motion clamps this to 0.01ms via the base layer. */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ============================================================================
+   MOTION — INTERACTION LAYER (00-MOTION-SYSTEM.md §13)
+
+   Button's three hover mechanisms already exist in Button.tsx and are kept
+   verbatim. This adds only what was missing: the chevron's travel, and the
+   footer nav underline.
+
+   No custom cursor, no magnetic buttons, no page-wide mouse parallax. Each was
+   considered and rejected — this is a B2B page whose argument is credibility,
+   and a novelty cursor costs credibility in exactly the audience it addresses.
+   ============================================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the chevron leans into the direction of travel on hover and on keyboard focus,
+     so pointer and keyboard read identically */
+  .group svg {
+    transition: transform 0.2s var(--ease-standard);
+  }
+  .group:hover svg,
+  .group:focus-visible svg {
+    transform: translateX(3px);
+  }
+}
+
+/* Footer nav — the only interaction this system adds to the footer.
+   Left-origin, not centre-grow: on a left-aligned list a left-origin underline reads
+   as the row being marked, while a centre-grow reads as a button. */
+footer nav a {
+  position: relative;
+}
+footer nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0.35rem;
+  height: 1px;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.2s var(--ease-standard);
+}
+footer nav a:hover::after,
+footer nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+/* touch: a hover underline that only appears mid-tap is noise */
+@media (hover: none) {
+  footer nav a::after { content: none; }
+}
+
+/* ============================================================================
+   MOTION — ZONE TIMING
+   Crossing a ZoneBridge writes data-zone on <html> (lib/motion/sections.ts).
+   These properties are what make the page ACCELERATE as it lightens: zone 0 is
+   cinematic, zone 3 is quick. Scoped to html[data-zone] and never to `*` — a
+   universal selector would invalidate the whole page's style on every crossing.
+   Defaults are the zone-0 values, so no-JS resolves to real numbers.
+   ============================================================================ */
+
+:root,
+html[data-zone='0'] { --mo-dur: 0.86s; --mo-stagger: 0.13s; --mo-travel: 40px; }
+html[data-zone='1'] { --mo-dur: 0.78s; --mo-stagger: 0.13s; --mo-travel: 36px; }
+html[data-zone='2'] { --mo-dur: 0.62s; --mo-stagger: 0.09s; --mo-travel: 32px; }
+html[data-zone='3'] { --mo-dur: 0.52s; --mo-stagger: 0.06s; --mo-travel: 28px; }
+
+/* ============================================================================
+   MOTION — §01 HERO LOAD CHOREOGRAPHY
+
+   THE reason previous builds looked static. Scroll-driven animation CANNOT
+   choreograph a page load: anything in the first viewport has already satisfied
+   its animation-range at scroll 0 and renders final-state instantly. So the hero
+   is time-based, in CSS, and does not wait for GSAP or even for hydration.
+
+   Gated on html[data-motion="ready"], which a ~120-byte inline script in <head>
+   writes before first paint. No JS => no attribute => no rule here matches =>
+   the hero renders complete and readable. That gate is the ONLY thing standing
+   between this file and a page that renders blank without scripts.
+
+   The hero plate is NEVER opacity-animated: it is the LCP element, and fading it
+   would defer LCP by the length of the fade.
+   ============================================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='ready'] {
+    /* the artwork settles; opacity stays 1 throughout — see above.
+       Keyed to [data-art], not `.media-frame`: the hero plate is one element that swaps
+       between an in-flow framed plate and a desktop bleed, and only the mobile half of
+       that carries a frame. */
+    & #intro [data-art] img {
+      animation: heroPlate 1.2s cubic-bezier(0.33, 1, 0.68, 1) both;
+    }
+
+    & #intro .rule {
+      animation: heroRule 0.58s var(--ease-entrance) 0.06s both;
+    }
+
+    /* a real clip-path mask, not a fade: the headline emerges from behind an edge */
+    & #intro h1 {
+      animation: heroMask 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    }
+
+    & #intro p.glow {
+      animation: heroRise 0.78s var(--ease-entrance) 0.6s both;
+    }
+
+    & #intro a[href='#enquiry'] {
+      animation: heroRiseSm 0.58s var(--ease-entrance) 0.76s both;
+    }
+
+    & #intro .z-20 {
+      animation: heroRise 0.58s var(--ease-entrance) 0.8s both;
+    }
+
+    /* ------------------------------------------------------------------------------
+       THE DRAWING.
+
+       Lights travel the lines the ARTWORK already prints — every path is traced out of
+       the PNG by scripts/trace-hero-art.mjs. There is no second diagram here any more;
+       there used to be, at different proportions and in a different place, which is why
+       nothing lined up. Selectors are data attributes, never nth-of-type: the old ones
+       counted svg children, so removing one caption silently re-pointed three beats.
+
+       THE ORDER IS THE ARGUMENT, and it only works in this order:
+         0.30s  a scatter of faint lights sets off along the rows — and most stop early
+         0.46s  nine bright lights set off, staggered, and carry through into the answer
+         0.62s  one crimson light runs YOUR row and stops dead, far short
+         1.46s  the arrival: one beat where the nine meet
+         1.70s  the answer block resolves
+         2.00s  the gap is marked — you are not in it
+
+       Per-element delays and durations are inline (HeroArtMarks.tsx): the stagger is a
+       property of which line it is, so it belongs with the geometry, not here.
+
+       PHASES. No `data-art-phase` is the intro — the default, so it runs at first paint
+       rather than waiting for hydration. `ambient` is the slow loop afterwards; `rest`
+       is off, set when the hero scrolls away or under reduced motion.
+       ------------------------------------------------------------------------------ */
+
+    /* THE INTRO.
+       Delay and duration come from custom properties set per element in HeroArtMarks.tsx.
+       They are NOT inline `animation-*` properties: inline styles outrank the stylesheet,
+       so an inline duration set for the intro used to leak into the ambient rule below and
+       make the short field rows loop every ~0.4s — which is what the "sparking" was. */
+    & #intro svg:not([data-art-phase]) [data-art-trace],
+    & #intro svg:not([data-art-phase]) [data-art-field],
+    & #intro svg:not([data-art-phase]) [data-art-pulse] {
+      /* the lit dash is ~4.4% of the normalised path, so one short light runs the whole
+         line; the 2000 gap is longer than the path, so only ever ONE light is on it */
+      stroke-dasharray: 44 2000;
+      animation: heroTrace var(--in-dur) cubic-bezier(0.33, 0, 0.25, 1) var(--in-delay) both;
+    }
+    /* the field is fainter — it is the traffic these lines carry, not the argument they
+       make. Its duration is proportional to its own row's length, so a short row's light
+       travels at the same SPEED as a long one's rather than crawling across it. */
+    & #intro svg:not([data-art-phase]) [data-art-field] {
+      animation-name: heroTraceFaint;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+    }
+    & #intro svg:not([data-art-phase]) [data-art-arrive] {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: heroArrive 0.66s var(--ease-entrance) 1.46s both;
+    }
+    & #intro svg:not([data-art-phase]) [data-art-box] {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: heroBox 0.62s var(--ease-entrance) 1.7s both;
+    }
+    /* THE ARGUMENT, and it arrives last. Your row stops dead partway across; these two
+       ticks are what turn that into a distance NOT covered rather than a line that happens
+       to be short. Landing them after the block is what makes it read as an omission the
+       visitor notices rather than one more design element. Do not move it earlier. */
+    & #intro svg:not([data-art-phase]) [data-art-gap] {
+      animation: heroFade 0.62s var(--ease-entrance) 2s both;
+    }
+
+    /* THE AMBIENT LOOP — ONE SWEEP, LEFT TO RIGHT, EVERY 5 SECONDS.
+       The hero should not freeze the moment the intro ends.
+
+       Every line runs the SAME 5s cycle, and the only per-element difference is
+       `--sweep-delay`, which is ordered top to bottom and spans 0.45s — a fraction of the
+       cycle. That is what makes this one wave tilting as it crosses rather than a scatter:
+       everything sets off together from the marker column, travels right, and the screen is
+       then quiet for the rest of the cycle.
+
+       An earlier version gave each line its own phase offset across a 9s cycle and let the
+       intro's inline durations leak in, so lines lit at unrelated moments for unrelated
+       lengths of time — sparks, not a sweep. Both causes are gone: one duration, one
+       ordered stagger, no inline `animation-*` anywhere.
+
+       The block and the gap keep their resolved state. They carry meaning, so they hold
+       rather than pulse. */
+    & #intro [data-art-phase='ambient'] [data-art-trace],
+    & #intro [data-art-phase='ambient'] [data-art-field],
+    & #intro [data-art-phase='ambient'] [data-art-pulse] {
+      stroke-dasharray: 40 2000;
+      animation: heroSweep 5s linear var(--sweep-delay) infinite both;
+    }
+    & #intro [data-art-phase='ambient'] [data-art-field] {
+      animation-name: heroSweepFaint;
+    }
+    & #intro [data-art-phase='ambient'] [data-art-pulse] {
+      animation-name: heroSweepAccent;
+    }
+
+    /* `rest` — scrolled away, or reduced motion. No animation at all, so every animated
+       element falls back to its `opacity="0"` attribute and the artwork is left alone. */
+    & #intro [data-art-phase='rest'] [data-art-trace],
+    & #intro [data-art-phase='rest'] [data-art-field],
+    & #intro [data-art-phase='rest'] [data-art-pulse],
+    & #intro [data-art-phase='rest'] [data-art-arrive] {
+      animation: none;
+    }
+
+    & #intro .mt-10.flex {
+      animation: heroRiseSm 0.58s var(--ease-entrance) 1s both;
+    }
+  }
+
+  @keyframes heroPlate { from { transform: scale(1.06); } to { transform: scale(1); } }
+  @keyframes heroRule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes heroMask {
+    from { clip-path: inset(0 0 100% 0); transform: translateY(40px); }
+    to { clip-path: inset(0 0 -20% 0); transform: none; }
+  }
+  @keyframes heroRise {
+    from { opacity: 0; transform: translateY(32px); }
+    60% { opacity: 1; }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes heroRiseSm {
+    from { opacity: 0; transform: translateY(24px); }
+    60% { opacity: 1; }
+    to { opacity: 1; transform: none; }
+  }
+  /* DELETED — `heroDraw`, `heroDrawAccent` and `heroPop`. They stroked the six paths,
+     the crimson row and the three source markers of the SVG diagram that used to sit
+     beside the artwork. That diagram is gone (Intro.tsx), and a keyframe with no user
+     is a trap: the next person to add a `[data-draw]` to the hero gets a 900-unit
+     dasharray applied to a path of some other length. */
+  @keyframes heroBox {
+    from { opacity: 0; transform: scaleX(0.72); }
+    to { opacity: 1; transform: none; }
+  }
+  /* One light travelling a normalised path. It starts just before the path (offset = the
+     dash length) and ends past it (-1044 = -path -dash), so it enters and leaves cleanly
+     rather than appearing and disappearing mid-line. It fades at both ends so nothing
+     pops, and it finishes at opacity 0: these are motion only, and the artwork they ran
+     along is what remains.
+
+     Note where the fade-out starts — 84%, not 100%. All nine journeys end on the same
+     pixel, the measured convergence, and they used to arrive within 0.3s of each other
+     while still at full opacity: nine lights stacking on one point read as a blob, not as
+     an answer. They now dim into it, and [data-art-arrive] is the single beat that says
+     they landed. */
+  @keyframes heroTrace {
+    from { stroke-dashoffset: 44; opacity: 0; }
+    14% { opacity: 1; }
+    84% { opacity: 1; }
+    to { stroke-dashoffset: -1044; opacity: 0; }
+  }
+  /* the field: the same travel, a third of the presence. It is the traffic these lines
+     carry, not the argument they make. */
+  @keyframes heroTraceFaint {
+    from { stroke-dashoffset: 44; opacity: 0; }
+    16% { opacity: 0.34; }
+    80% { opacity: 0.34; }
+    to { stroke-dashoffset: -1044; opacity: 0; }
+  }
+  /* THE AMBIENT SWEEP. One traverse over the first 32% of the cycle — 1.6s of travel —
+     then held dark and offscreen for the remaining 3.4s. That trailing hold is the gap:
+     it is what makes this read as something crossing the drawing every five seconds
+     rather than as a light that is always on. Keep the two halves in step if you retime
+     it — travel and gap are one 5s cycle, not two independent numbers. */
+  @keyframes heroSweep {
+    0% { stroke-dashoffset: 40; opacity: 0; }
+    3% { opacity: 0.5; }
+    27% { opacity: 0.5; }
+    32%, 100% { stroke-dashoffset: -1040; opacity: 0; }
+  }
+  @keyframes heroSweepFaint {
+    0% { stroke-dashoffset: 40; opacity: 0; }
+    3% { opacity: 0.26; }
+    27% { opacity: 0.26; }
+    32%, 100% { stroke-dashoffset: -1040; opacity: 0; }
+  }
+  @keyframes heroSweepAccent {
+    0% { stroke-dashoffset: 40; opacity: 0; }
+    3% { opacity: 0.55; }
+    27% { opacity: 0.55; }
+    32%, 100% { stroke-dashoffset: -1040; opacity: 0; }
+  }
+  /* the arrival — a mark at the convergence, once, for all nine */
+  @keyframes heroArrive {
+    from { opacity: 0; transform: scale(0.2); }
+    45% { opacity: 1; }
+    to { opacity: 0; transform: scale(1); }
+  }
+  @keyframes heroFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* ============================================================================
+   MOTION — layer 1, CSS scroll-driven. NOW THE FALLBACK, NOT THE PRIMARY.
+
+   This layer only ever ran in Chromium (`animation-timeline: view()` ships
+   nowhere else), so Safari and Firefox saw a completely static page. GSAP is now
+   the primary engine for every browser; this layer covers the window before it
+   loads, and reduced-motion visitors, who never load it at all.
+
+   `html:not([data-gsap])` is what makes the handover clean. CSS animations beat
+   inline styles, so any element still running a keyframe here would silently
+   override the transform GSAP writes to it. MotionEngine sets [data-gsap] before
+   it creates a single tween.
+
+   `.glow` / `.glowl` are deliberately NOT gated: they animate `color`, GSAP never
+   touches it, and body copy resolving in tone rather than opacity is correct —
+   it stays legible at every point in the animation.
+
+   Nothing here is hidden without a gate: reveals finish while the element is
+   still ENTERING, and body copy is never masked.
+   ============================================================================ */
+
+@layer utilities {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* DELETED — `.rv` (00-MOTION-SYSTEM.md §8). It was the single rule responsible for
+         "the page looks static": 20px of travel over `entry 4% cover 30%`, consumed in
+         ~200px of scroll and below the perceptual floor. It carried no stagger and was
+         applied identically to hero paragraphs, Slot labels and .lift children.
+         Its last users were the §09/§12 Slot labels; GSAP now covers both. */
+
+      html:not([data-gsap]) .wipe {
+        animation: wipe linear both;
+        animation-timeline: view();
+        animation-range: entry 2% entry 92%;
+      }
+      /* RETUNED 22px -> 32px (T_LEAD). Demoted to a fallback: GSAP takes this over
+         per-line once loaded, but keeping it means a Chromium visitor still sees a
+         correct-looking reveal in the ~200ms before GSAP is live. */
+      @keyframes wipe {
+        from { clip-path: inset(0 0 105% 0); transform: translateY(32px); }
+        to { clip-path: inset(0 0 -20% 0); transform: none; }
+      }
+
+      /* Body copy: tone resolve. Never masked, never faded out — it stays legible at every
+         point in the animation, which is why long prose gets this and not a mask.
+         Gated like the rest: GSAP now drives the same two colours from one source of
+         truth (lib/motion/sections.ts glowTracks), so every browser gets the treatment
+         rather than Chromium alone. */
+      html:not([data-gsap]) .glow { animation: glow linear both; animation-timeline: view(); animation-range: entry 25% cover 48%; }
+      @keyframes glow { from { color: #6e6862; } to { color: var(--fg-muted); } }
+      html:not([data-gsap]) .glowl { animation: glowl linear both; animation-timeline: view(); animation-range: entry 25% cover 48%; }
+      @keyframes glowl { from { color: #a29b94; } to { color: var(--fg-muted); } }
+
+      html:not([data-gsap]) .zoom img { animation: zoom linear both; animation-timeline: view(); animation-range: entry 0% cover 62%; }
+      @keyframes zoom { from { transform: scale(1.16); } to { transform: scale(1.01); } }
+
+      /* The oversize that gives parallax its slack is in the `components` layer above —
+         it must apply in every browser, and this block does not. */
+      html:not([data-gsap]) .pl img {
+        animation: pl linear both; animation-timeline: view(); animation-range: cover;
+      }
+      @keyframes pl { from { transform: translateY(-22px); } to { transform: translateY(22px); } }
+
+      html:not([data-gsap]) .dr [data-draw] {
+        stroke-dasharray: 1400;
+        animation: dr linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 62%;
+      }
+      @keyframes dr { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
+
+      html:not([data-gsap]) .spread > *:first-child { animation: spl linear both; animation-timeline: view(); animation-range: entry 6% cover 40%; }
+      html:not([data-gsap]) .spread > *:last-child { animation: spr linear both; animation-timeline: view(); animation-range: entry 6% cover 40%; }
+      @keyframes spl { from { transform: translateX(-34px); } to { transform: none; } }
+      @keyframes spr { from { transform: translateX(34px); } to { transform: none; } }
+
+      /* DELETED — `.lift` was three nth-child rules faking a stagger, and it broke
+         silently past three children: Understood.tsx:86 wraps a spacer plus three act
+         lines, so the THIRD act line never animated at all. Real GSAP stagger replaces
+         it (lib/motion/sections.ts). `.lift` stays in the JSX as a selector hook.
+
+         DELETED — `.drift` was referenced by no component anywhere in src/. Dead code. */
+
+      .draw-x { transform-origin: left; }
+      html:not([data-gsap]) .draw-x { animation: drawx linear both; animation-timeline: view(); animation-range: entry 6% cover 26%; }
+      @keyframes drawx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+      .draw-y { transform-origin: top; }
+      html:not([data-gsap]) .draw-y { animation: drawy linear both; animation-timeline: view(); animation-range: entry 18% cover 48%; }
+      @keyframes drawy { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    }
+  }
+}
