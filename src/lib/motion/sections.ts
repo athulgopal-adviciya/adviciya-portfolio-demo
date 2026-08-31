@@ -172,15 +172,28 @@ function parallax(ctx: Ctx, plate: HTMLElement | null, amount = TRAVEL.media / 2
   // heights are viewport-dependent and a value safe at 1440 can overrun at 1024.
   const slack = (img.offsetHeight - plate.offsetHeight) / 2 - 2
   const a = Math.min(ctx.isMobile ? amount / 2 : amount, Math.max(0, slack))
-  ctx.gsap.fromTo(
-    img,
-    { y: -a },
-    {
-      y: a,
-      ease: EASE.scrub,
-      scrollTrigger: { trigger: plate, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
-    },
-  )
+  // One plate's parallax scrub is decorative, not load-bearing — it must never be able to
+  // take the rest of the page's motion down with it. Root cause (confirmed, task 07): a
+  // stale ScrollTrigger left behind by a dev-mode remount, sitting in ScrollTrigger's own
+  // page-level registry, corrupting a later unrelated `.create()`/`.refresh()` call's
+  // internal sort. Fixed at the source in MotionEngine.tsx (`ScrollTrigger.getAll().forEach
+  // (t => t.kill())` before this effect creates anything). This try/catch stays as a second
+  // line of defence — but does NOT log to console any more: a caught-and-logged Error still
+  // prints its original stack trace, which looks identical to an uncaught crash and was
+  // being mistaken for one, repeatedly, even though it was already contained.
+  try {
+    ctx.gsap.fromTo(
+      img,
+      { y: -a },
+      {
+        y: a,
+        ease: EASE.scrub,
+        scrollTrigger: { trigger: plate, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
+      },
+    )
+  } catch {
+    // silently skip this one plate's drift — see comment above
+  }
 }
 
 /** Draw `[data-draw]` paths from their real length. `.dr`'s hardcoded 1400 is wrong. */
@@ -204,19 +217,33 @@ function drawPaths(
 }
 
 /**
- * A Slot. §09 `open` and §12 `empty`/`taken` share these numbers EXACTLY — Slot.tsx:13
+ * A Slot. §06 `open` and §09 `empty`/`taken` share these numbers EXACTLY — Slot.tsx:13
  * warns that if they drift the pairing stops reading. What differs is only what happens
- * after: §09 holds an outline open, §12 holds a dashed one and nothing arrives.
+ * after: §06 holds a ring open with a dot arriving into it, §09 holds a dashed one and
+ * nothing arrives (except the last, filled the same way §06's dot would fill).
+ *
+ * Task 08 — every row's RING now arrives too, not only `open`'s inner dot. Before this the
+ * four Questions rings were simply always there from first paint, so only the last row
+ * (the filled one) ever visibly did anything on scroll — three of the four rows looked
+ * static, which read as "the effect wasn't applied" even though the dot animation itself
+ * was correct. Now every ring pops in on its own row's scroll trigger, one at a time as
+ * the reader descends, and for `open` specifically the separate inner dot follows shortly
+ * after, arriving INTO the ring that just appeared. `taken`'s ring IS the filled dot (one
+ * element, not two — see Slot.tsx), so it gets the one ring pop only, never animated twice.
+ * `empty` rows still end at the same resting state as before (a plain dashed ring, nothing
+ * inside): only the ring now has an entrance, nothing is added to what an empty row holds.
  */
 function slot(ctx: Ctx, tl: gsap.core.Timeline, slotEl: HTMLElement | null, at: number) {
   if (!slotEl) return
-  drawX(ctx.gsap, q('.slot-border, .slot-fill', slotEl), DUR.m, at, tl)
-  // BUG-002 D1/D2 — the label this used to mask in per line no longer exists. The mark
-  // that replaced it fades and settles on the same beat, so the slot still resolves in
-  // two moves (the border draws, then something is or is not inside it) rather than one.
   const mark = q<HTMLElement>('.slot-mark', slotEl)
   if (mark) {
-    tl.from(mark, { opacity: 0, scale: 0.6, transformOrigin: 'center', duration: 0.44, ease: EASE.enter }, at + 0.18)
+    tl.from(mark, { opacity: 0, scale: 0.6, transformOrigin: 'center', duration: DUR.m, ease: EASE.enter }, at)
+  }
+  // only `open`'s dot is a separate element from the ring — `taken`'s fill already
+  // animated above as `mark` itself, so it is deliberately excluded here
+  const dot = q<HTMLElement>('.slot-dot', slotEl)
+  if (dot) {
+    tl.from(dot, { opacity: 0, scale: 0.3, y: -10, transformOrigin: 'center', duration: DUR.m, ease: EASE.enter }, at + 0.16)
   }
 }
 
@@ -582,7 +609,7 @@ export function understood(ctx: Ctx, splits: Splits) {
 }
 
 /* ========================================================================== */
-/* §06 MARKETS + §08 VIDEO BAND — zone 1                                      */
+/* §06 MARKETS + §08 VIDEO BAND — zone 3 (task 03: white chunk)               */
 /* ========================================================================== */
 
 /**
@@ -594,7 +621,7 @@ export function markets(ctx: Ctx, splits: Splits) {
   const { gsap: g, isMobile } = ctx
   const root = q<HTMLElement>('#markets')
   if (!root) return
-  const Z: Zone = 1
+  const Z: Zone = 3
   const z = ZONE[Z]
 
   // 84% — bridge A's overlap rule: §06 begins while the gradient is still on screen
@@ -764,7 +791,7 @@ function videoBand(ctx: Ctx, root: HTMLElement, splits: Splits) {
 }
 
 /* ========================================================================== */
-/* §07 METHOD — zone 1. The signature scroll moment.                          */
+/* §07 METHOD — zone 3 (task 03: white chunk). The signature scroll moment.   */
 /* ========================================================================== */
 
 /**
@@ -777,7 +804,7 @@ export function method(ctx: Ctx, splits: Splits) {
   const { gsap: g, ScrollTrigger, isMobile } = ctx
   const root = q<HTMLElement>('#method')
   if (!root) return
-  const Z: Zone = 1
+  const Z: Zone = 3
   const z = ZONE[Z]
 
   g.from(q('.h-px', root)!, {
@@ -788,7 +815,7 @@ export function method(ctx: Ctx, splits: Splits) {
     scrollTrigger: { trigger: root, start: 'top 90%', ...ENTER_TRIGGER },
   })
 
-  // the sticky column — 75%, the latest header trigger in zone 1, so it is near its
+  // the sticky column — 75%, the latest header trigger in this white chunk, so it is near its
   // resting position before it animates rather than entering and immediately sticking
   const sticky = q<HTMLElement>('.lg\\:sticky', root) ?? q<HTMLElement>('.grid-12 > div:first-child', root)
   if (sticky) {
@@ -952,7 +979,7 @@ export function method(ctx: Ctx, splits: Splits) {
 }
 
 /* ========================================================================== */
-/* §09 BUSINESS — zone 2. The reachable slot.                                 */
+/* §09 BUSINESS — zone 0 (task 03: white chunk flips back to black here).     */
 /* ========================================================================== */
 
 /** The outline is drawn and HELD. It is never filled — a fill would promise something the
@@ -961,11 +988,11 @@ export function business(ctx: Ctx, splits: Splits) {
   const { gsap: g, isMobile } = ctx
   const root = q<HTMLElement>('#business')
   if (!root) return
-  const Z: Zone = 2
+  const Z: Zone = 0
   const z = ZONE[Z]
 
-  // 86% — the earliest header trigger on the page. Bridge B is the largest tonal jump and
-  // needs the most warning.
+  // 86% — the earliest header trigger on the page. This bridge is a full black<->white
+  // flip and needs the most warning.
   const header = q<HTMLElement>('.grid-12 > div:first-child', root)
   if (header) {
     const tl = g.timeline({ scrollTrigger: { trigger: root, start: 'top 86%', ...ENTER_TRIGGER } })
@@ -996,7 +1023,7 @@ export function business(ctx: Ctx, splits: Splits) {
 }
 
 /* ========================================================================== */
-/* §10 RANKING — zone 2. Same speed, not same duration.                       */
+/* §10 RANKING — zone 0 (task 03: black chunk). Same speed, not same duration. */
 /* ========================================================================== */
 
 /**
@@ -1008,7 +1035,7 @@ export function ranking(ctx: Ctx, splits: Splits) {
   const { gsap: g, isMobile } = ctx
   const root = q<HTMLElement>('#ranking')
   if (!root) return
-  const Z: Zone = 2
+  const Z: Zone = 0
   const z = ZONE[Z]
 
   g.from(q('.h-px', root)!, {
@@ -1090,7 +1117,7 @@ export function ranking(ctx: Ctx, splits: Splits) {
 }
 
 /* ========================================================================== */
-/* §11 NOW — zone 2. The window opens. It never closes.                       */
+/* §11 NOW — zone 0 (task 03: black chunk). The window opens. It never closes. */
 /* ========================================================================== */
 
 /**
@@ -1104,7 +1131,7 @@ export function now(ctx: Ctx, splits: Splits) {
   const { gsap: g, isMobile } = ctx
   const root = q<HTMLElement>('#now')
   if (!root) return
-  const Z: Zone = 2
+  const Z: Zone = 0
   const z = ZONE[Z]
 
   g.from(q('.h-px', root)!, {
@@ -1140,8 +1167,8 @@ export function now(ctx: Ctx, splits: Splits) {
   if (closer) {
     const t = g.timeline({ scrollTrigger: { trigger: closer, start: 'top 76%', ...ENTER_TRIGGER } })
     rise(t, q<HTMLElement>('p.glowl', closer), TRAVEL.body, z.body, 0)
-    // the one place zone 2 slows to zone-1 timing: the last line of the daylight zone,
-    // decelerating into bridge C so §12's acceleration lands
+    // the closing line of §11 deliberately holds a beat longer than z.dur (DUR.l, not
+    // ZONE[Z].dur) — a slight deceleration heading into the black<->white flip that follows
     maskLines(ctx, t, q<HTMLElement>('p.wipe', closer), splits, z.travel, DUR.l, STAGGER.wide, 0.22)
   }
 }
@@ -1318,12 +1345,16 @@ export function footer(ctx: Ctx) {
 }
 
 /**
- * The footer's background field — the page's drawing, resolved, one last time.
+ * The footer's background field.
  *
- * `pathLength="1"` on every line means the draw-on needs no measurement at all: dashoffset
- * runs 1 -> 0 whatever the geometry. The rows draw as a fast cascade, the curves lift out of
- * them, and the crimson row reaches the box LAST — the same order, and the same argument, as
- * the hero twenty thousand pixels above.
+ * Task 04 (BUG-107) replaced the field's markup — previously 44 procedurally-generated
+ * lines plus 5 curves plus a box — with one plain radial-glow + brand-mark div
+ * (FooterField.tsx). This used to keep querying for the old `[data-field-rows]` /
+ * `[data-field-curves]` / `[data-field-accent]` / `[data-field-mark]` / `[data-field-box]`
+ * elements on the theory that GSAP "tolerates" an empty/missing target — it doesn't
+ * silently: every `.to()`/`.set()` call against a target that resolves to nothing logs a
+ * "GSAP target not found" console warning, once per call, forever. Removed outright:
+ * there is nothing left to draw on, so there is nothing left to query for.
  *
  * It is deliberately NOT a loop. `14-footer.md` rules out continuous motion in the footer,
  * and a marquee under a nav is decoration that costs credibility. The drift here is
@@ -1332,27 +1363,13 @@ export function footer(ctx: Ctx) {
 function footerField({ gsap: g, isMobile }: Ctx, root: HTMLElement) {
   const field = q<HTMLElement>('[data-footer-field]', root)
   if (!field) return
-  const rows = qa<HTMLElement>('[data-field-rows] line', field)
-  const curves = qa<HTMLElement>('[data-field-curves] path', field)
-  const accent = q<HTMLElement>('[data-field-accent]', field)
-  const mark = q<HTMLElement>('[data-field-mark]', field)
-  const box = q<HTMLElement>('[data-field-box]', field)
 
-  const draw = { strokeDasharray: 1, strokeDashoffset: 1 }
-  g.set([...rows, ...curves, accent].filter(Boolean), draw)
-  g.set([mark, box].filter(Boolean), { opacity: 0 })
-
-  const tl = g.timeline({
+  g.to(field, {
+    opacity: 1,
+    duration: 0.4,
+    ease: EASE.enter,
     scrollTrigger: { trigger: root, start: isMobile ? 'top 96%' : 'top 92%', once: true, fastScrollEnd: 1600 },
   })
-
-  // the field itself: the whole point is that it arrives as a wash, not as 44 events
-  tl.to(field, { opacity: 1, duration: 0.4, ease: EASE.enter }, 0)
-  tl.to(rows, { strokeDashoffset: 0, duration: 1.1, ease: EASE.enter, stagger: { each: 0.012, from: 'random' } }, 0)
-  tl.to(curves, { strokeDashoffset: 0, duration: 1.4, ease: EASE.enter, stagger: 0.08 }, 0.5)
-  if (accent) tl.to(accent, { strokeDashoffset: 0, duration: 1.0, ease: EASE.enter }, 1.0)
-  if (mark) tl.to(mark, { opacity: 0.6, duration: 0.4, ease: EASE.enter }, 1.0)
-  if (box) tl.to(box, { opacity: 0.5, duration: 0.6, ease: EASE.enter }, 1.75)
 
   // scroll-linked drift — reader-driven, never a loop. Halved on mobile.
   g.fromTo(
@@ -1370,22 +1387,35 @@ function footerField({ gsap: g, isMobile }: Ctx, root: HTMLElement) {
 /* §05 ZONE BRIDGES — the page's punctuation.                                 */
 /* ========================================================================== */
 
+/** Zone 0/1 are the dark family, 2/3 the light family — used only to size a bridge's ramp. */
+const DARK_ZONES = new Set([0, 1])
+
 /**
  * The bridges carry no content and never will. What they carry is the TIMING SWITCH:
  * crossing one writes `data-zone` on <html>, and the CSS custom properties scoped to it
  * change the duration, travel and stagger every later section resolves. That is what makes
- * the page accelerate as it lightens, and the difference between one designed journey and
- * fourteen well-animated slides.
+ * the page's motion pacing always match the zone actually on screen, and the difference
+ * between one designed journey and fourteen well-animated slides.
+ *
+ * Task 03 — the page's chunks now alternate black/white instead of only lightening, so a
+ * bridge's target zone can no longer be inferred from its position (it used to just be
+ * `i + 1`). Each `ZoneBridge` stamps its own `data-from-zone`/`data-to-zone` (see
+ * components/common/ZoneBridge.tsx); this reads those directly instead of guessing.
  */
 export function zoneBridges({ gsap: g, ScrollTrigger, isMobile }: Ctx) {
   const bridges = qa<HTMLElement>('main div[class*="h-bridge"]')
 
-  bridges.forEach((bridge, i) => {
-    const zone = i + 1
+  bridges.forEach((bridge) => {
+    const fromZone = Number(bridge.dataset.fromZone)
+    const toZone = Number(bridge.dataset.toZone)
+    // A "big flip" crosses the dark/light family line — every bridge does under the
+    // alternating chunk plan, but this stays a check (not a constant) so a future bridge
+    // that ever sits between two same-family zones still gets the gentler ramp.
+    const bigFlip = DARK_ZONES.has(fromZone) !== DARK_ZONES.has(toZone)
     const ext = q<HTMLElement>('[data-bridge-ext]', bridge)
 
     // stretches the perceived ramp from 120px to ~280px without moving any layout.
-    // Bridge B (dark -> daylight) gets a tighter scrub and an earlier end: a big tonal
+    // A big flip (dark <-> light) gets a tighter scrub and an earlier end: a big tonal
     // ramp that lags reads as a rendering fault, not a transition.
     if (ext) {
       if (isMobile) g.set(ext, { top: -48, bottom: -48 })
@@ -1398,8 +1428,8 @@ export function zoneBridges({ gsap: g, ScrollTrigger, isMobile }: Ctx) {
           scrollTrigger: {
             trigger: bridge,
             start: 'top bottom',
-            end: i === 1 ? 'bottom 20%' : 'bottom top',
-            scrub: i === 1 ? 0.3 : 0.4,
+            end: bigFlip ? 'bottom 20%' : 'bottom top',
+            scrub: bigFlip ? 0.3 : 0.4,
           },
         },
       )
@@ -1409,9 +1439,9 @@ export function zoneBridges({ gsap: g, ScrollTrigger, isMobile }: Ctx) {
     // speed, including a single frame that jumps all three bridges.
     ScrollTrigger.create({
       trigger: bridge,
-      start: `top ${i === 1 ? 50 : 55}%`,
-      onEnter: () => document.documentElement.setAttribute('data-zone', String(zone)),
-      onLeaveBack: () => document.documentElement.setAttribute('data-zone', String(zone - 1)),
+      start: `top ${bigFlip ? 50 : 55}%`,
+      onEnter: () => document.documentElement.setAttribute('data-zone', String(toZone)),
+      onLeaveBack: () => document.documentElement.setAttribute('data-zone', String(fromZone)),
     })
   })
 }

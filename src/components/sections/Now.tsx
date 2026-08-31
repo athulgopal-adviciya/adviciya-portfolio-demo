@@ -16,13 +16,16 @@ const [p2a, p2b] = splitAfterSentence(sections.s08.p2, 1)
 /**
  * SECTION 08 — why now.
  *
+ * Zone 0 (task 03: black chunk — was zone 2 before the selective black/white
+ * theming pass).
+ *
  * No invented urgency: no countdown, no scarcity, no "limited slots". The urgency
  * in this copy is structural — the window exists because the space is not yet
  * competitive — so the window is drawn, and nothing else claims anything.
  */
 export function Now() {
   return (
-    <Section id="now" zone={2} divider labelledBy="now-heading">
+    <Section id="now" zone={0} divider labelledBy="now-heading">
       <Container>
         <div className="grid-12 gap-y-10">
           <div className="lg:col-span-5">

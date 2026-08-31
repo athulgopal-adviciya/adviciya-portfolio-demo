@@ -232,6 +232,15 @@
   .measure-tight { max-width: 28ch; }
   .measure-hero { max-width: 17ch; }
 
+  /* task 05 — `.glow`/`.glowl` never set a real colour of their own; they relied entirely
+     on a scroll-driven animation (CSS keyframes below, or GSAP's glowTracks()) to colour
+     themselves at runtime. If neither had fired yet for a given element, the cascade fell
+     through to `body { color: #f7f5f3 }` — correct by coincidence on a dark zone, WHITE
+     TEXT ON A WHITE GROUND on a light one. This static baseline is what the animation now
+     enhances rather than depends on: text is always legible from first paint, in every
+     zone, with or without JS, and the scroll animation is a bonus tone shift on top of it. */
+  .glow, .glowl { color: var(--fg-muted); }
+
   .tap { min-width: 44px; min-height: 44px; }
 
   /* the signature mark */
@@ -303,7 +312,13 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* the answer slot — §06 reachable (outlined), §09 empty (dashed), one filled */
+  /* the answer slot (task 04, BUG-103/BUG-105; polished task 06) — a plain dot/ring,
+     never a bordered box with a caret inside it, which reads as an accordion control.
+     The RING is the "place" and is always present, no travel — only the DOT/fill
+     arrives, so the row reads as one thing arriving into a place that was already
+     there, not a static picture. §06 reachable (ring + a dot that travels in), §09
+     empty (dashed ring, nothing ever arrives) or taken (filled, with a ring quietly
+     expanding outward from it — occupied, and still felt). */
   .slot {
     position: relative;
     height: 46px;
@@ -311,21 +326,45 @@
     align-items: center;
     justify-content: center;
   }
-  .slot-border { position: absolute; inset: 0; transform-origin: left; }
-  .slot-open { border: 2px solid var(--accent); }
+  .slot-mark {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+  }
+  .slot-open {
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
   .slot-empty { border: 1px dashed var(--hairline-strong); }
-  .slot-fill { position: absolute; inset: 0; background: var(--accent); transform-origin: left; }
-
-  /* BUG-002 D1/D2 — `.slot-label` is gone with the invented wording it carried. What
-     sits inside a slot now is a MARK, on the same z-index the label had, so the states
-     stay distinguishable at a glance without a word. */
-  .slot-mark { position: relative; z-index: 2; }
-  .slot-taken-mark {
+  .slot-taken { background: var(--accent); }
+  /* the dot that travels into the open ring on scroll (lib/motion/sections.ts `slot()`
+     animates this element, not the ring around it). */
+  .slot-dot {
     display: block;
-    width: 18px;
-    height: 18px;
-    /* white on the crimson fill it always sits on — never on the page ground */
-    background: #fff;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--accent);
+  }
+  /* the expanding ring — one clean pulse, not a loop, so it never competes with the
+     copy for attention. Reduced motion zeroes `animation-duration` globally, which
+     collapses this to its resting (fully expanded, invisible) frame — never a stuck
+     visible ring. */
+  .slot-taken::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1.5px solid var(--accent);
+    animation: slotPulse 2.4s var(--ease-standard) 0.6s infinite;
+  }
+  @keyframes slotPulse {
+    0% { transform: scale(1); opacity: 0.55; }
+    75%, 100% { transform: scale(2.1); opacity: 0; }
   }
 }
 
@@ -393,9 +432,11 @@ footer nav a:focus-visible::after {
 /* ============================================================================
    MOTION — ZONE TIMING
    Crossing a ZoneBridge writes data-zone on <html> (lib/motion/sections.ts).
-   These properties are what make the page ACCELERATE as it lightens: zone 0 is
-   cinematic, zone 3 is quick. Scoped to html[data-zone] and never to `*` — a
-   universal selector would invalidate the whole page's style on every crossing.
+   These properties give each zone its own pacing: zone 0 is cinematic, zone 3 is
+   quick (task 03: the page now alternates black/white chunks instead of only
+   lightening, so this is a per-zone personality, not a one-way acceleration curve).
+   Scoped to html[data-zone] and never to `*` — a universal selector would invalidate
+   the whole page's style on every crossing.
    Defaults are the zone-0 values, so no-JS resolves to real numbers.
    ============================================================================ */
 

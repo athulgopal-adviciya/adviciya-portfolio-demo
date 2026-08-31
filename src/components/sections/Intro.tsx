@@ -117,16 +117,17 @@ export function Intro() {
           </div>
         </Reveal>
 
-        {/* BUG-002 D3 — the word "Scroll" sat beside this rule and is not in the sheet.
-            The rule was always the affordance; it is now turned vertical-and-longer and
-            given a chevron so it reads as a direction on its own. */}
-        <div className="mt-10 flex flex-col items-start gap-2" aria-hidden="true">
-          <span
-            className="block h-12 w-px"
-            style={{ background: 'linear-gradient(to bottom, var(--accent), transparent)' }}
-          />
-          <svg width="14" height="9" viewBox="0 0 14 9" fill="none" className="-mt-3.5 ml-[-6.5px]">
-            <path d="M1 1 L7 7 L13 1" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" />
+        {/* BUG-101 (tasks/04-decorative-vector-ui-bugs.md) — this used to be a thin
+            vertical line fading to transparent with a chevron under it, standing in for
+            the word "Scroll" that was removed as invented copy. A bare fading line read
+            as a stray, unexplained mark rather than a scroll cue. A double chevron is a
+            self-explanatory "more below" idiom on its own — no line, no caption needed. */}
+        <div className="mt-10 flex flex-col items-start gap-1" aria-hidden="true">
+          <svg width="16" height="9" viewBox="0 0 16 9" fill="none">
+            <path d="M1 1 L8 8 L15 1" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <svg width="16" height="9" viewBox="0 0 16 9" fill="none" className="-mt-2.5 opacity-40">
+            <path d="M1 1 L8 8 L15 1" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </div>
       </Container>

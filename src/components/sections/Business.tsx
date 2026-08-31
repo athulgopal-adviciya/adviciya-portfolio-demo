@@ -10,7 +10,11 @@ import { Reveal } from '@/components/ui/Reveal'
 const s = sections.s06
 
 /**
- * SECTION 06 — the opportunity, made personal. Zone 2, the page's first light ground.
+ * SECTION 06 — the opportunity, made personal.
+ *
+ * Zone 0 (task 03: black chunk — was zone 2, the page's first light ground, before
+ * the selective black/white theming pass; this is now where the white chunk flips
+ * back to black).
  *
  * THE REACHABLE SLOT. This section and §09 use the SAME component with opposite
  * outcomes, and that pairing is the strongest idea in the page: here the answer slot
@@ -23,7 +27,7 @@ const s = sections.s06
  */
 export function Business() {
   return (
-    <Section id="business" zone={2} labelledBy="business-heading">
+    <Section id="business" zone={0} labelledBy="business-heading">
       <Container>
         <div className="grid-12 gap-y-10">
           <div className="lg:col-span-6">

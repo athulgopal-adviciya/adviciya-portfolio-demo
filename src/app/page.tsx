@@ -14,9 +14,11 @@ import { Questions } from '@/components/sections/Questions'
 import { Enquiry } from '@/components/sections/Enquiry'
 
 /**
- * The page runs dark to light: zone 0 (the problem) -> zone 1 (the mechanism) ->
- * zone 2 (the method, in daylight) -> zone 3 (the enquiry). Each zone change is a
- * 120px gradient bridge carrying no content, so the change is felt, not stepped.
+ * The page runs in selective black/white chunks (task 03): black for the hero and
+ * opening argument (intro -> understood), white for markets/method, back to black for
+ * business -> now, white again for the close (questions, enquiry). Each chunk change
+ * is a 120px gradient bridge carrying no content, so the change is felt, not stepped —
+ * see tasks/03-selective-theming.md for the full plan and readability checklist.
  *
  * Every word is server-rendered: this page argues for machine readability, so it
  * must itself be readable without JavaScript (PRD §9).
@@ -75,16 +77,16 @@ export default function Home() {
       <SeoAeo />
       <Understood />
 
-      <ZoneBridge from="#0B0B0A" to="#1A1817" />
+      <ZoneBridge from={0} to={3} />
       <Markets />
       <Method />
 
-      <ZoneBridge from="#1A1817" to="#E8E3DC" />
+      <ZoneBridge from={3} to={0} />
       <Business />
       <Ranking />
       <Now />
 
-      <ZoneBridge from="#E8E3DC" to="#FBFAF8" />
+      <ZoneBridge from={0} to={3} />
       <Questions />
       <Enquiry />
     </>

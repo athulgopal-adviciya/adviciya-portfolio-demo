@@ -13,6 +13,9 @@ const s = sections.s05
 /**
  * SECTION 05 — the method. The page's signature scroll moment.
  *
+ * Zone 3 (task 03: white chunk — was zone 1 before the selective black/white
+ * theming pass).
+ *
  * The left column is `position: sticky` — NOT pinned and not scroll-jacked. The
  * visitor scrolls normally and can leave at any moment (PRD E3), and every stage's
  * text is in the DOM at all times. A red rail beside the stages fills with scroll,
@@ -24,7 +27,7 @@ const s = sections.s05
  */
 export function Method() {
   return (
-    <Section id="method" zone={1} divider labelledBy="method-heading">
+    <Section id="method" zone={3} divider labelledBy="method-heading">
       <Container>
         <div className="grid-12 gap-y-12">
           <div className="lg:col-span-4">

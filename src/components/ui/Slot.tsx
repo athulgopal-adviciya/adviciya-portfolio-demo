@@ -1,23 +1,25 @@
 import { cn } from '@/lib/utils'
 
 /**
- * The answer slot. §06 uses `open` (a reachable outline), §09 uses `empty` (dashed,
- * and nothing ever arrives) and `taken` (filled — someone else got it). The three
- * states share their geometry exactly; only the border and the fill differ, and that
- * pairing is what makes §09 land as the mirror of §06.
+ * The answer slot — a plain circular indicator, not a control. §06 uses `open` (a
+ * reachable outline), §09 uses `empty` (dashed, and nothing ever arrives) and `taken`
+ * (filled — someone else got it). The three states share their geometry exactly; only
+ * the border and the fill differ, and that pairing is what makes §09 land as the
+ * mirror of §06.
  *
- * BUG-002 D1/D2 — every state used to carry a word: "your brand" / "your expertise" /
- * "your content" in §06, and "no answer" / "someone else" in §09. None of them is in
- * the content sheet, and the §06 three were shortened paraphrases of the sheet lines
- * printed in the very same row. They are gone, and the states now read on their own:
+ * BUG-103/BUG-105 (tasks/04-decorative-vector-ui-bugs.md) — `open` used to be a
+ * bordered SQUARE with a chevron mark inside it, which is a near-exact visual match
+ * for a common accordion/expand-row control: reasonable to expect it does something
+ * on click, and it did nothing. A plain circle carries the same open/empty/filled
+ * meaning without borrowing the shape language of a real interactive control:
  *
- *   open   2px solid accent, and an accent caret inside pointing IN — a place set
- *   empty  1px dashed hairline, and nothing at all inside it
- *   taken  filled accent, and a solid block inside — occupied, by someone
- *
- * Removing the label also closed a latent white-on-white defect: `taken` set its label
- * `text-white`, which sat on zone 3's near-white ground for as long as its crimson fill
- * had not yet drawn. See bugs/BUG-001 for the same class of failure in body copy.
+ *   open   2px solid accent RING, always present, with a small accent DOT that
+ *          travels into it as the row scrolls into view — "a place, and something
+ *          arriving to it", not "will" (the ring never fills solid)
+ *   empty  1px dashed hairline ring, nothing inside, nothing ever arrives (task 06:
+ *          the ring itself is the whole point here — a dot arriving would contradict it)
+ *   taken  solid filled accent circle — occupied, by someone; see `slot()` in
+ *          lib/motion/sections.ts for the same "arrives, then a quiet pulse" motion
  *
  * The slot is decorative — the sentence beside it carries the meaning — so the whole
  * thing is aria-hidden rather than given an invented accessible name.
@@ -31,22 +33,16 @@ export function Slot({
 }) {
   return (
     <div className={cn('slot', className)} aria-hidden="true">
-      {state === 'taken' ? (
-        <span className="slot-fill draw-x" />
-      ) : (
-        <span
-          className={cn('slot-border draw-x', state === 'open' ? 'slot-open' : 'slot-empty')}
-        />
-      )}
-
-      {/* the mark inside — present for `open` and `taken`, absent for `empty`, because
-          an empty slot's whole job is to hold nothing */}
-      {state === 'open' ? (
-        <svg width="16" height="10" viewBox="0 0 16 10" fill="none" className="slot-mark">
-          <path d="M1 1 L8 8 L15 1" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      ) : null}
-      {state === 'taken' ? <span className="slot-mark slot-taken-mark" /> : null}
+      <span
+        className={cn(
+          'slot-mark',
+          state === 'open' && 'slot-open',
+          state === 'empty' && 'slot-empty',
+          state === 'taken' && 'slot-taken',
+        )}
+      >
+        {state === 'open' ? <span className="slot-dot" /> : null}
+      </span>
     </div>
   )
 }

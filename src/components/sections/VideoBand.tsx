@@ -134,22 +134,13 @@ export function VideoBand() {
         </div>
       </div>
 
-      {/* player chrome — it should read as a player, not a still with a glyph on it */}
-      <div className="absolute bottom-11 right-6 flex items-center gap-3.5 sm:right-14">
-        <svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="var(--fg)" strokeWidth="1.5" aria-hidden="true">
-          <rect x="1" y="1" width="44" height="44" />
-          <path d="M19 15 L33 23 L19 31 Z" fill="var(--accent)" stroke="none" />
-        </svg>
-        {/* BUG-002 A2 — the "Muted loop" label is gone. A crossed-out speaker states the
-            same thing without wording, and it is the conventional glyph for it. */}
-        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="var(--fg-muted)" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-          <path d="M4 10 H8 L13 6 V20 L8 16 H4 Z" />
-          <path d="M17 10 L23 16 M23 10 L17 16" />
-        </svg>
-      </div>
-      <div aria-hidden="true" className="absolute inset-x-6 bottom-6 h-0.5 bg-white/20 sm:inset-x-14">
-        <span className="block h-full w-[38%] bg-[color:var(--accent)]" />
-      </div>
+      {/* BUG-106 (tasks/04-decorative-vector-ui-bugs.md) — this used to be a fake video
+          player: a play-button glyph, a crossed-out-speaker "muted" glyph, and a partial
+          progress bar, none of them wired to anything. A real, working mute toggle was
+          tried here next (task 04 correction pass) but the client doesn't want sound
+          control on this clip at all — the video is silent ambient b-roll, not a video
+          with an audio track anyone needs to manage. No chrome at all is the right call:
+          the video plays itself on scroll and needs nothing from the visitor. */}
     </div>
   )
 }

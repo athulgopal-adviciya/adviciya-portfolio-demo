@@ -52,13 +52,17 @@ export const STAGGER = {
 } as const
 
 /**
- * Zone personalities (§5). The page ACCELERATES as it lightens — that gradient is what
- * makes fourteen sections read as one journey.
+ * Zone personalities (§5). Originally the page only lightened, so this ladder doubled as an
+ * acceleration curve. Task 03 made the chunks alternate black/white instead — each zone
+ * still has its own pacing below, but a section now picks its personality by which chunk
+ * it's in, not by how far down the page it sits.
  *
- *   zone 0  dark      cinematic, long holds, deep travel
- *   zone 1  deep      weighty but moving
- *   zone 2  daylight  crisp, precise, businesslike
- *   zone 3  paper     quiet and quick; the argument is made, get out of the way
+ *   zone 0  black     cinematic, long holds, deep travel
+ *   zone 1  deep      weighty but moving (unused by any section since task 03; kept for
+ *                     a future in-between chunk)
+ *   zone 2  daylight  crisp, precise, businesslike (unused by any section since task 03;
+ *                     kept for the same reason)
+ *   zone 3  white     quiet and quick; the argument is made, get out of the way
  */
 export type Zone = 0 | 1 | 2 | 3
 
