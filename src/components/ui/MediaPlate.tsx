@@ -21,6 +21,7 @@ export function MediaPlate({
   sizes = '(max-width: 1023px) 100vw, 50vw',
   priority = false,
   parallax = true,
+  unoptimized = false,
   className,
 }: {
   src: string
@@ -30,6 +31,10 @@ export function MediaPlate({
   sizes?: string
   priority?: boolean
   parallax?: boolean
+  // Skips Next's image pipeline (resize/recompress via sharp) and serves the file
+  // as-is. For a source that's already sized and compressed correctly, that resize
+  // pass can be a net loss of clarity — this opts a specific plate out of it.
+  unoptimized?: boolean
   className?: string
 }) {
   return (
@@ -43,6 +48,7 @@ export function MediaPlate({
         fill
         sizes={sizes}
         priority={priority}
+        unoptimized={unoptimized}
         className="object-cover"
         // The parallax oversize CANNOT be set here: `next/image` throws on `style.height`
         // alongside `fill`. It lives in globals.css as `.pl img { height: 122% !important }`

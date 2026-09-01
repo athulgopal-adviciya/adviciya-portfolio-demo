@@ -36,11 +36,18 @@ export function Business() {
               {s.p1}
             </Reveal>
           </div>
+          {/* parallax={false}: the default .pl oversize (height:122% !important, plus
+              the scroll-scrub drift in lib/motion/sections.ts's parallax()) keeps this
+              small side-column image rendered larger than its box via CSS transform,
+              which softens it — the browser is upscaling pixels, not fetching a
+              sharper source. Same fix as Understood.tsx's crop issue, same cause. */}
           <MediaPlate
             src="/images/art-markets.webp"
             alt={alts.markets}
             ratio="16 / 9"
             focal="70% 50%"
+            parallax={false}
+            unoptimized
             sizes="(max-width: 1023px) 100vw, 38vw"
             className="lg:col-span-5 lg:col-start-8 mx-auto max-w-md w-full lg:max-w-none"
           />
