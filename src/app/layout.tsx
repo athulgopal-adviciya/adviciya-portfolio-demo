@@ -90,6 +90,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript>
           <style>{`.wipe,.zoom,.spread>*,[data-draw],[data-mask],[data-mask-line],[data-bridge-ext]{opacity:1!important;transform:none!important;clip-path:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}`}</style>
         </noscript>
+        {/*
+          Guards the skip-link (first element in <body>, solid red) against a flash of
+          unstyled content: on a hard refresh the raw HTML can paint before the external
+          Tailwind stylesheet attaches its `.sr-only-focusable:not(:focus)` clip rule
+          (globals.css), so the red link briefly renders full-size top-left. Inlining the
+          same clip rule here makes it present at first paint regardless of stylesheet
+          timing. Kept in sync with the `.sr-only-focusable` rule in globals.css.
+        */}
+        <style>{`.sr-only-focusable:not(:focus):not(:focus-within){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`}</style>
       </head>
       <body>
         <a

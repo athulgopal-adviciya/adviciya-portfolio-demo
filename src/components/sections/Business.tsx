@@ -40,6 +40,7 @@ export function Business() {
             src="/images/art-markets.webp"
             alt={alts.markets}
             ratio="16 / 9"
+            focal="70% 50%"
             sizes="(max-width: 1023px) 100vw, 38vw"
             className="lg:col-span-5 lg:col-start-8 mx-auto max-w-md w-full lg:max-w-none"
           />

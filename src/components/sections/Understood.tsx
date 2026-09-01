@@ -111,17 +111,25 @@ export function Understood() {
 
         <Draw className="mt-20">
           <div className="relative">
+            {/* parallax={false}: the default .pl oversize (height:122%) shrinks this
+                box's effective aspect ratio well below the declared 21/9, forcing
+                object-fit:cover to crop far more than the image (native ~2.33:1, a
+                near-exact match for 21/9) was composed for — symmetric about center,
+                so it reads as losing the left edge of the corridor. This is a fixed
+                composition, not a scroll-drift candidate, so it doesn't need parallax. */}
             <MediaPlate
               src="/images/art-crawl.webp"
               alt={alts.crawl}
               ratio="21 / 9"
+              parallax={false}
               sizes="(max-width: 1023px) 100vw, 92vw"
               className="hidden md:block"
             />
             <MediaPlate
               src="/images/art-crawl.webp"
               alt={alts.crawl}
-              ratio="16 / 9"
+              ratio="21 / 9"
+              parallax={false}
               sizes="100vw"
               className="md:hidden"
             />

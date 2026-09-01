@@ -257,10 +257,10 @@ export const ui = {
 export const alts = {
   hero: 'An answer assembling from many sources, with your brand’s row drawn and empty.',
   rank: 'The same brand measured twice: strong in ranked results, barely present in AI answers.',
-  crawl: 'A path enters a site, meets blocks it cannot read, and stops.',
-  markets: 'Many phrasings scattered, three resolving to one intent.',
+  crawl: 'A monochrome diagram titled "Tokenization," showing text, video, image and audio broken into a grid of tokens.',
+  markets: 'A monochrome diagram titled "Multimodal Model [V3]," a denser abstract map of a model’s structure.',
   method: 'The five stages as one continuous route.',
-  window: 'A window of opportunity, wide now and narrowing as more brands establish authority.',
+  window: 'A monochrome diagram titled "Multimodal Model [V2]," an abstract map of a model’s structure.',
   resolved: 'The completed path: your brand inside the answer.',
   // §07's own two plates (task 09 follow-up) — the shared art-rank/art-resolved photos
   // used to sit here at a forced 3:4 crop built for other ratios; these two are

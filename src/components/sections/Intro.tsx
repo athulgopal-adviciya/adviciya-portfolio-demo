@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import { sections, alts } from '@/content/sections'
 import { Container } from '@/components/common/Container'
-import { Button } from '@/components/common/Button'
 import { SectionHeader } from '@/components/common/SectionHeader'
 import { Reveal } from '@/components/ui/Reveal'
 
@@ -11,8 +10,10 @@ const s = sections.s01
  * SECTION 01 — the hero, on zone 0. Archetype H14: a dark ground with one lit
  * object. The lit object is the drawing, and the thing it shows is an absence.
  *
- * FOUR BLOCKS (R15): heading · lead · one button · the artwork. Nothing else —
- * a hero with a paragraph strip under it is a document, so `p3` is its own band.
+ * THREE BLOCKS (R15): heading · lead · the artwork. Nothing else — a hero with
+ * a paragraph strip under it is a document, so `p3` is its own band. The header's
+ * own CTA (always visible, unanimated) is the way to convert from this page;
+ * this section does not repeat it.
  *
  * padding-top is 64px, not a section pad: the dead gap under the header was the
  * most visible flaw in the first build.
@@ -33,14 +34,16 @@ export function Intro() {
         <div className="relative grid-12 items-center gap-y-12">
           <div className="lg:col-span-6">
             <SectionHeader as="h1" size="hero" heading={s.heading} id="intro-heading" />
-            {/* R20 — the lead sits directly under its own heading, same column block */}
-            <Reveal as="p" kind="glow" className="mt-7 measure-lead text-lead">
+            {/* R20 — the lead sits directly under its own heading, same column block.
+                `lg:mb-[84px]` is load-bearing, not decorative. On desktop the artwork
+                below is `lg:absolute` and contributes no flow height, so the questions
+                card further down sits immediately after THIS column in flow before its
+                own `lg:-mt-14` (-56px) pulls it up to overlap the artwork's edge. With no
+                reserved space here, that pull lands directly on this paragraph's own
+                text and hides the end of it — a regression already hit once. Mobile is
+                unaffected: the artwork sits in-flow there and already buffers the card. */}
+            <Reveal as="p" kind="glow" className="mt-7 measure-lead text-lead lg:mb-[84px]">
               {s.p1}
-            </Reveal>
-            <Reveal className="mt-9">
-              <Button href="#enquiry" variant="primary">
-                {sections.s10.cta}
-              </Button>
             </Reveal>
           </div>
 

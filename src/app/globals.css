@@ -486,9 +486,10 @@ html[data-zone='3'] { --mo-dur: 0.52s; --mo-stagger: 0.06s; --mo-travel: 28px; }
       animation: heroRise 0.78s var(--ease-entrance) 0.6s both;
     }
 
-    & #intro a[href='#enquiry'] {
-      animation: heroRiseSm 0.58s var(--ease-entrance) 0.76s both;
-    }
+    /* The primary CTA is deliberately NOT animated in: it used to fade/rise via heroRiseSm
+       (opacity 0 -> 60% opacity 1 in ~0.35s), but on a solid #961111 block against the
+       near-black hero ground that read as a flash/blink rather than a reveal, not a
+       deliberate entrance. A conversion button should just be present from first paint. */
 
     & #intro .z-20 {
       animation: heroRise 0.58s var(--ease-entrance) 0.8s both;
