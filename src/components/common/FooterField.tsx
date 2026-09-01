@@ -39,12 +39,20 @@ export function FooterField() {
           'radial-gradient(65% 60% at 88% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 72%)',
       }}
     >
+      {/* `bottom-24` (96px) — see bug/footer-watermark-line-overlap.md. Footer.tsx's
+          copyright-row divider sits ~80px above the footer's bottom edge (32px pb-8 +
+          ~23px of text-small's line box + 24px pt-6 + the 1px line itself), a figure
+          that doesn't change with breakpoint. The mark's old `bottom-4`/`sm:bottom-6`
+          offsets (16-24px) fell well short of that, so its lowest ~56-64px sat inside
+          the divider's row and the line showed straight through the mark's transparent
+          PNG padding there — z-index cannot fix that, since it's not a stacking issue.
+          96px clears the 80px line at every breakpoint with a small buffer. */}
       <Image
         src="/brand/favicon.png"
         alt=""
         width={512}
         height={512}
-        className="absolute right-4 bottom-4 h-[190px] w-[190px] opacity-45 drop-shadow-[0_0_50px_rgba(228,35,28,0.3)] sm:right-8 sm:bottom-6 sm:h-[240px] sm:w-[240px] 4xl:h-[300px] 4xl:w-[300px]"
+        className="absolute right-4 bottom-24 h-[190px] w-[190px] opacity-45 drop-shadow-[0_0_50px_rgba(228,35,28,0.3)] sm:right-8 sm:bottom-24 sm:h-[240px] sm:w-[240px] 4xl:h-[300px] 4xl:w-[300px]"
       />
     </div>
   )
