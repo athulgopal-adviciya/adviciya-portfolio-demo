@@ -38,16 +38,25 @@ export function SeoAeo() {
           <Reveal as="p" className="text-small text-[color:var(--fg-subtle)]">
             {s.p3}
           </Reveal>
+          {/* "SEO asks..." (41 chars) sits on one line at this box width while "AEO
+              asks..." (54 chars) wraps to two — that's the actual root cause, not the box
+              CSS. Every box-alignment trick (stretch, center, natural-height) was fighting
+              the symptom, not the cause. The real fix: give BOTH lines a fixed max-width
+              (same word-for-word text, just less width to sit on) tight enough that each
+              is FORCED onto two lines at every breakpoint, deterministically — not left to
+              however wide the grid column happens to be, which is what let AEO's line
+              count vary in the first place. With both boxes always holding two real lines,
+              `items-stretch` makes them the same height for a true reason. */}
           <div className="spread relative mt-4 grid items-stretch md:grid-cols-2">
             <div className="border border-[color:var(--hairline)] bg-[color:var(--surface)] p-8 sm:p-10 4xl:p-12">
-              <p className="text-statement text-[color:var(--fg-muted)]">{s.seo}</p>
+              <p className="max-w-[25ch] text-statement text-[color:var(--fg-muted)]">{s.seo}</p>
             </div>
             <span
               aria-hidden="true"
               className="draw-y absolute inset-x-0 top-0 z-10 h-[3px] bg-[color:var(--accent)] md:inset-x-auto md:left-1/2 md:h-full md:w-[3px] md:-translate-x-1/2"
             />
-            <div className="border-l-[3px] border-[color:var(--accent)] bg-[color:var(--surface)] p-8 sm:p-10 4xl:p-12">
-              <p className="text-statement text-[color:var(--fg)]">{s.aeo}</p>
+            <div className="border border-[color:var(--hairline)] bg-[color:var(--surface)] p-8 shadow-[inset_3px_0_0_0_var(--accent)] sm:p-10 4xl:p-12">
+              <p className="max-w-[32ch] text-statement text-[color:var(--fg)]">{s.aeo}</p>
             </div>
           </div>
         </div>

@@ -14,10 +14,14 @@ const s = sections.s07
  * Zone 0 (task 03: black chunk — was zone 2 before the selective black/white
  * theming pass).
  *
- * The claim is a measurable difference: strong on one measure, barely there on the
- * other, same brand, two measurements — carried by the copy and the two photo plates
- * (art-rank.webp, art-resolved.webp) rather than by a chart (task 04, BUG-104: an
- * earlier unlabeled bar-chart version of this read as two disconnected lines).
+ * The claim is carried by the copy and two dedicated photo plates — a trophy
+ * (`art-ranking-trophy.webp`, "ranking well is real") and a microphone
+ * (`art-ranking-conversation.webp`, "AEO is being part of the conversation") — rather
+ * than by a chart (task 04, BUG-104: an earlier unlabeled bar-chart version of this
+ * read as two disconnected lines). These two used to be `art-rank.webp` and
+ * `art-resolved.webp` shared from other sections, cropped 4:5/16:10 photos forced into
+ * this section's 3:4 boxes; task 09's follow-up replaced them with images built for
+ * this exact ratio.
  */
 export function Ranking() {
   return (
@@ -50,8 +54,8 @@ export function Ranking() {
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
-            <MediaPlate src="/images/art-rank.webp" alt={alts.rank} ratio="3 / 4" sizes="(max-width:639px) 100vw, 24vw" className="mx-auto max-w-xs w-full sm:max-w-none" />
-            <MediaPlate src="/images/art-resolved.webp" alt={alts.resolved} ratio="3 / 4" sizes="(max-width:639px) 100vw, 24vw" className="!border-[color:var(--accent)] mx-auto max-w-xs w-full sm:max-w-none" />
+            <MediaPlate src="/images/art-ranking-trophy.webp" alt={alts.rankingTrophy} ratio="3 / 4" sizes="(max-width:639px) 100vw, 24vw" className="mx-auto max-w-xs w-full sm:max-w-none" />
+            <MediaPlate src="/images/art-ranking-conversation.webp" alt={alts.rankingConversation} ratio="3 / 4" sizes="(max-width:639px) 100vw, 24vw" className="!border-[color:var(--accent)] mx-auto max-w-xs w-full sm:max-w-none" />
           </div>
         </div>
       </Container>

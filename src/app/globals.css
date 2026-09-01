@@ -494,106 +494,11 @@ html[data-zone='3'] { --mo-dur: 0.52s; --mo-stagger: 0.06s; --mo-travel: 28px; }
       animation: heroRise 0.58s var(--ease-entrance) 0.8s both;
     }
 
-    /* ------------------------------------------------------------------------------
-       THE DRAWING.
-
-       Lights travel the lines the ARTWORK already prints — every path is traced out of
-       the PNG by scripts/trace-hero-art.mjs. There is no second diagram here any more;
-       there used to be, at different proportions and in a different place, which is why
-       nothing lined up. Selectors are data attributes, never nth-of-type: the old ones
-       counted svg children, so removing one caption silently re-pointed three beats.
-
-       THE ORDER IS THE ARGUMENT, and it only works in this order:
-         0.30s  a scatter of faint lights sets off along the rows — and most stop early
-         0.46s  nine bright lights set off, staggered, and carry through into the answer
-         0.62s  one crimson light runs YOUR row and stops dead, far short
-         1.46s  the arrival: one beat where the nine meet
-         1.70s  the answer block resolves
-         2.00s  the gap is marked — you are not in it
-
-       Per-element delays and durations are inline (HeroArtMarks.tsx): the stagger is a
-       property of which line it is, so it belongs with the geometry, not here.
-
-       PHASES. No `data-art-phase` is the intro — the default, so it runs at first paint
-       rather than waiting for hydration. `ambient` is the slow loop afterwards; `rest`
-       is off, set when the hero scrolls away or under reduced motion.
-       ------------------------------------------------------------------------------ */
-
-    /* THE INTRO.
-       Delay and duration come from custom properties set per element in HeroArtMarks.tsx.
-       They are NOT inline `animation-*` properties: inline styles outrank the stylesheet,
-       so an inline duration set for the intro used to leak into the ambient rule below and
-       make the short field rows loop every ~0.4s — which is what the "sparking" was. */
-    & #intro svg:not([data-art-phase]) [data-art-trace],
-    & #intro svg:not([data-art-phase]) [data-art-field],
-    & #intro svg:not([data-art-phase]) [data-art-pulse] {
-      /* the lit dash is ~4.4% of the normalised path, so one short light runs the whole
-         line; the 2000 gap is longer than the path, so only ever ONE light is on it */
-      stroke-dasharray: 44 2000;
-      animation: heroTrace var(--in-dur) cubic-bezier(0.33, 0, 0.25, 1) var(--in-delay) both;
-    }
-    /* the field is fainter — it is the traffic these lines carry, not the argument they
-       make. Its duration is proportional to its own row's length, so a short row's light
-       travels at the same SPEED as a long one's rather than crawling across it. */
-    & #intro svg:not([data-art-phase]) [data-art-field] {
-      animation-name: heroTraceFaint;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
-    }
-    & #intro svg:not([data-art-phase]) [data-art-arrive] {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: heroArrive 0.66s var(--ease-entrance) 1.46s both;
-    }
-    & #intro svg:not([data-art-phase]) [data-art-box] {
-      transform-box: fill-box;
-      transform-origin: left center;
-      animation: heroBox 0.62s var(--ease-entrance) 1.7s both;
-    }
-    /* THE ARGUMENT, and it arrives last. Your row stops dead partway across; these two
-       ticks are what turn that into a distance NOT covered rather than a line that happens
-       to be short. Landing them after the block is what makes it read as an omission the
-       visitor notices rather than one more design element. Do not move it earlier. */
-    & #intro svg:not([data-art-phase]) [data-art-gap] {
-      animation: heroFade 0.62s var(--ease-entrance) 2s both;
-    }
-
-    /* THE AMBIENT LOOP — ONE SWEEP, LEFT TO RIGHT, EVERY 5 SECONDS.
-       The hero should not freeze the moment the intro ends.
-
-       Every line runs the SAME 5s cycle, and the only per-element difference is
-       `--sweep-delay`, which is ordered top to bottom and spans 0.45s — a fraction of the
-       cycle. That is what makes this one wave tilting as it crosses rather than a scatter:
-       everything sets off together from the marker column, travels right, and the screen is
-       then quiet for the rest of the cycle.
-
-       An earlier version gave each line its own phase offset across a 9s cycle and let the
-       intro's inline durations leak in, so lines lit at unrelated moments for unrelated
-       lengths of time — sparks, not a sweep. Both causes are gone: one duration, one
-       ordered stagger, no inline `animation-*` anywhere.
-
-       The block and the gap keep their resolved state. They carry meaning, so they hold
-       rather than pulse. */
-    & #intro [data-art-phase='ambient'] [data-art-trace],
-    & #intro [data-art-phase='ambient'] [data-art-field],
-    & #intro [data-art-phase='ambient'] [data-art-pulse] {
-      stroke-dasharray: 40 2000;
-      animation: heroSweep 5s linear var(--sweep-delay) infinite both;
-    }
-    & #intro [data-art-phase='ambient'] [data-art-field] {
-      animation-name: heroSweepFaint;
-    }
-    & #intro [data-art-phase='ambient'] [data-art-pulse] {
-      animation-name: heroSweepAccent;
-    }
-
-    /* `rest` — scrolled away, or reduced motion. No animation at all, so every animated
-       element falls back to its `opacity="0"` attribute and the artwork is left alone. */
-    & #intro [data-art-phase='rest'] [data-art-trace],
-    & #intro [data-art-phase='rest'] [data-art-field],
-    & #intro [data-art-phase='rest'] [data-art-pulse],
-    & #intro [data-art-phase='rest'] [data-art-arrive] {
-      animation: none;
-    }
+    /* THE DRAWING overlay (HeroArtMarks, [data-art-*] rules driving it) was removed in
+       task 09: the hero artwork is now a photoreal photo, not a line drawing, so there
+       are no printed lines left for a light to travel along. See tasks/09 for the full
+       reasoning — the trace tooling this depended on (`scripts/trace-hero-art.mjs`)
+       doesn't exist in this checkout either, so regenerating it was never an option. */
 
     & #intro .mt-10.flex {
       animation: heroRiseSm 0.58s var(--ease-entrance) 1s both;
@@ -621,68 +526,6 @@ html[data-zone='3'] { --mo-dur: 0.52s; --mo-stagger: 0.06s; --mo-travel: 28px; }
      beside the artwork. That diagram is gone (Intro.tsx), and a keyframe with no user
      is a trap: the next person to add a `[data-draw]` to the hero gets a 900-unit
      dasharray applied to a path of some other length. */
-  @keyframes heroBox {
-    from { opacity: 0; transform: scaleX(0.72); }
-    to { opacity: 1; transform: none; }
-  }
-  /* One light travelling a normalised path. It starts just before the path (offset = the
-     dash length) and ends past it (-1044 = -path -dash), so it enters and leaves cleanly
-     rather than appearing and disappearing mid-line. It fades at both ends so nothing
-     pops, and it finishes at opacity 0: these are motion only, and the artwork they ran
-     along is what remains.
-
-     Note where the fade-out starts — 84%, not 100%. All nine journeys end on the same
-     pixel, the measured convergence, and they used to arrive within 0.3s of each other
-     while still at full opacity: nine lights stacking on one point read as a blob, not as
-     an answer. They now dim into it, and [data-art-arrive] is the single beat that says
-     they landed. */
-  @keyframes heroTrace {
-    from { stroke-dashoffset: 44; opacity: 0; }
-    14% { opacity: 1; }
-    84% { opacity: 1; }
-    to { stroke-dashoffset: -1044; opacity: 0; }
-  }
-  /* the field: the same travel, a third of the presence. It is the traffic these lines
-     carry, not the argument they make. */
-  @keyframes heroTraceFaint {
-    from { stroke-dashoffset: 44; opacity: 0; }
-    16% { opacity: 0.34; }
-    80% { opacity: 0.34; }
-    to { stroke-dashoffset: -1044; opacity: 0; }
-  }
-  /* THE AMBIENT SWEEP. One traverse over the first 32% of the cycle — 1.6s of travel —
-     then held dark and offscreen for the remaining 3.4s. That trailing hold is the gap:
-     it is what makes this read as something crossing the drawing every five seconds
-     rather than as a light that is always on. Keep the two halves in step if you retime
-     it — travel and gap are one 5s cycle, not two independent numbers. */
-  @keyframes heroSweep {
-    0% { stroke-dashoffset: 40; opacity: 0; }
-    3% { opacity: 0.5; }
-    27% { opacity: 0.5; }
-    32%, 100% { stroke-dashoffset: -1040; opacity: 0; }
-  }
-  @keyframes heroSweepFaint {
-    0% { stroke-dashoffset: 40; opacity: 0; }
-    3% { opacity: 0.26; }
-    27% { opacity: 0.26; }
-    32%, 100% { stroke-dashoffset: -1040; opacity: 0; }
-  }
-  @keyframes heroSweepAccent {
-    0% { stroke-dashoffset: 40; opacity: 0; }
-    3% { opacity: 0.55; }
-    27% { opacity: 0.55; }
-    32%, 100% { stroke-dashoffset: -1040; opacity: 0; }
-  }
-  /* the arrival — a mark at the convergence, once, for all nine */
-  @keyframes heroArrive {
-    from { opacity: 0; transform: scale(0.2); }
-    45% { opacity: 1; }
-    to { opacity: 0; transform: scale(1); }
-  }
-  @keyframes heroFade {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: none; }
-  }
 }
 
 /* ============================================================================

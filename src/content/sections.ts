@@ -262,6 +262,12 @@ export const alts = {
   method: 'The five stages as one continuous route.',
   window: 'A window of opportunity, wide now and narrowing as more brands establish authority.',
   resolved: 'The completed path: your brand inside the answer.',
+  // §07's own two plates (task 09 follow-up) — the shared art-rank/art-resolved photos
+  // used to sit here at a forced 3:4 crop built for other ratios; these two are
+  // dedicated, purpose-built images, so they get their own alt text rather than
+  // reusing `rank`/`resolved`'s wording, which describes a different photo.
+  rankingTrophy: 'A single trophy on a podium: ranking well, on its own.',
+  rankingConversation: 'A microphone switching on: becoming part of the conversation.',
   video: 'Adviciya brand film.',
   // §03's pipeline drawing. It was typed inline in Understood.tsx; with the drawing's
   // own labels removed (BUG-002 C2) this is now the ONLY description a screen reader

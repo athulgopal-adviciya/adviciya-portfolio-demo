@@ -2,9 +2,7 @@ import Image from 'next/image'
 import { sections, alts } from '@/content/sections'
 import { Container } from '@/components/common/Container'
 import { Button } from '@/components/common/Button'
-import { Chevron } from '@/components/common/Chevron'
 import { SectionHeader } from '@/components/common/SectionHeader'
-import { HeroArtMarks } from '@/components/ui/HeroArtMarks'
 import { Reveal } from '@/components/ui/Reveal'
 
 const s = sections.s01
@@ -48,16 +46,17 @@ export function Intro() {
 
           {/* The right half of the grid is deliberately EMPTY.
               It used to hold a second drawing: a 460x300 SVG of rows converging into an
-              answer block with one crimson row stopping short — which is precisely what
-              the artwork behind it already draws, at different proportions and in a
-              different place. Two answer blocks, two convergences, neither lining up.
-              The animation now lives ON the artwork (see [data-art] below), so the copy
-              column simply ends here and the drawing has the space to itself. */}
+              answer block with one crimson row stopping short — which duplicated the
+              line-art artwork that used to sit behind it, at different proportions and in
+              a different place. That line-art artwork (and the [data-art-*] light-travel
+              overlay that animated along its printed lines) is gone as of task 09 — the
+              artwork is now a photoreal photo with no lines to animate along — so the copy
+              column simply ends here and the artwork has the space to itself. */}
         </div>
 
         {/* THE HERO ARTWORK — ONE element, repositioned, not two.
-            It is 1659x948 (7:4) and it IS the drawing: rows entering from a marker column,
-            nine of them curving into an answer block, and one crimson row that stops short.
+            It is 1659x948 (7:4), a photoreal photograph (task 09) — no overlay animation
+            runs on it any more; see tasks/09-photoreal-media-swap.md.
 
             ONE, because there used to be two — an absolutely-positioned desktop copy and an
             `lg:hidden` stacked copy, both with `priority`. `display:none` does not cancel a
@@ -97,8 +96,6 @@ export function Intro() {
               className="absolute inset-0 hidden lg:block"
               style={{ background: 'linear-gradient(90deg, #0B0B0A 0%, rgba(11,11,10,0) 16%)' }}
             />
-
-            <HeroArtMarks />
           </div>
         </div>
 
@@ -108,9 +105,8 @@ export function Intro() {
             <p className="text-small text-[color:var(--fg-muted)]">{s.p2}</p>
             <div className="mt-5 flex flex-col gap-4 border-t border-[color:var(--hairline)] pt-5">
               {s.queries.map((q) => (
-                <p key={q} className="flex items-start gap-3 text-quote text-[color:var(--fg)]">
-                  <Chevron className="mt-[0.5em] text-[color:var(--accent)]" />
-                  <span>{q}</span>
+                <p key={q} className="text-quote text-[color:var(--fg)]">
+                  {q}
                 </p>
               ))}
             </div>

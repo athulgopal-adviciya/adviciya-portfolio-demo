@@ -79,12 +79,10 @@ export function VideoBand() {
           // the box is already 16:9, so cover is a no-op for 16:9 footage — it is here so a
           // future clip with a different ratio fills rather than stretches
           className="block h-full w-full object-cover"
-          // No `poster`: the committed poster was a still of the PREVIOUS video, so the band
-          // showed old footage and then jumped the moment playback began. `preload="metadata"`
-          // costs a few KB instead of a full poster image and paints this clip's own first
-          // frame, so there is nothing to mismatch. Regenerate a real poster with
-          //   ffmpeg -i public/video/hero-loop.mp4 -frames:v 1 public/images/hero-loop-poster.jpg
-          // and restore the attribute if you want the frame painted earlier.
+          // task 09: regenerated from the current hero-loop.mp4 (the generator-stamp watermark
+          // was cropped out of the source video itself first, via ffmpeg's delogo filter — see
+          // tasks/09 — so the poster and the video agree; no more stale-still mismatch.
+          poster="/images/hero-loop-poster.jpg"
           preload="metadata"
           muted
           loop
@@ -95,23 +93,14 @@ export function VideoBand() {
           <source src="/video/hero-loop.mp4" type="video/mp4" />
         </video>
 
-        {/* The generator stamped a static mark at 1704–1776 x 864–934 of the 1920x1080
-            frame. Percentages below are that box plus a small margin, so the patch scales
-            with the footage instead of being pinned to a pixel that moves.
-            #1C1209 is the measured mean of the ring immediately around it, averaged across
-            the whole loop; the radial fade means there is no hard edge to catch the eye. */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute"
-          style={{
-            left: '87.9%',
-            top: '78.9%',
-            width: '5.7%',
-            height: '9.1%',
-            background:
-              'radial-gradient(ellipse at center, #1c1209 0%, #1c1209 58%, rgba(28,18,9,0) 80%)',
-          }}
-        />
+        {/* The CSS patch that used to sit here masked the generator's stamped mark at
+            1704–1776 x 864–934 of the previous clip's 1920x1080 frame with a matching
+            radial-gradient fill — a workaround for not having a video tool available at
+            the time. Task 09 replaced it: the current hero-loop.mp4 has that mark cropped
+            out of the source file itself (ffmpeg delogo, same region), which is more
+            robust than a CSS mask — it can't drift out of alignment if the footage's crop
+            or scroll-scale changes. If a future clip re-introduces a stamp, fix it in the
+            source video again rather than re-adding a CSS patch here. */}
       </div>
 
       <div
