@@ -113,13 +113,25 @@ export function VideoBand() {
         <div className="container">
           {/* BUG-002 A1 — a build note ("hero-loop.mp4 · plays on view · …") was set here
               in accent red over the film. The accent rule replaces it: it holds the same
-              optical anchor above the line without putting a word on screen. */}
+              optical anchor above the line without putting a word on screen.
+              `bg-red` (#961111) — the same fixed brand red the primary CTA button uses
+              everywhere (`Button.tsx`'s `bg-red`), not the zone-relative `--accent` and not
+              `red-bright`: this is the one red people actually see repeated across the
+              site, regardless of which zone a section is in. */}
           <span
             aria-hidden="true"
-            className="draw-x block h-[3px] w-14 bg-[color:var(--accent)]"
+            className="draw-x block h-[3px] w-14 bg-red"
           />
-          <p className="mt-5 max-w-[20ch] font-display text-h2 text-[color:var(--fg)]">{s.p1}</p>
-          <p className="mt-5 measure text-body text-[color:var(--fg-muted)]">{s.p2}</p>
+          <p className="mt-5 max-w-[20ch] font-display text-h1 text-red drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+            {s.p1}
+          </p>
+          {/* Title (`s.p1`) is red; this description line stays white — fixed off-white
+              rather than the zone-relative `var(--fg)`, since this band sits inside
+              `Markets.tsx`'s zone-3 (light) section and `--fg` there resolves to near-black
+              text meant for a white page background, not this permanently-dark band. */}
+          <p className="mt-5 measure text-lead text-[#f7f5f3] drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)]">
+            {s.p2}
+          </p>
         </div>
       </div>
 
