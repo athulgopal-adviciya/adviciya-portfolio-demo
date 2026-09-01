@@ -89,11 +89,19 @@ export function Understood() {
 
             {/* Each act sits under the node that performs it. One render only —
                 two copies (desktop grid + mobile list) put the same line in the DOM
-                twice, which the content-integrity gate correctly flags. */}
+                twice, which the content-integrity gate correctly flags.
+
+                The three lines are 39–47 chars, close enough in length that the real
+                cause of uneven wrapping wasn't the text — it was the last column being
+                `1fr` while the first two are a fixed 296px, so the third line got more
+                width than the other two and wrapped to fewer lines. Fixed word-wrap
+                simulation confirms `max-w-[28ch]` forces all three onto exactly two
+                lines each, regardless of how wide their own column happens to be — same
+                fix as SeoAeo's rank/AEO panels. */}
             <div className="lift mt-4 grid gap-6 lg:mt-3 lg:grid-cols-[206px_296px_296px_1fr]">
               <span className="hidden lg:block" />
               {s.acts.map((line) => (
-                <p key={line} className="glow text-[1.1875rem] leading-[1.42] lg:pr-11">
+                <p key={line} className="glow max-w-[28ch] text-[1.1875rem] leading-[1.42] lg:pr-11">
                   {line}
                 </p>
               ))}
